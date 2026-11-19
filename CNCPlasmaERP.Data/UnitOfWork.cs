@@ -15,6 +15,7 @@ namespace CNCPlasmaERP.Data
         private IGenericRepository<Material>? _materials;
         private IGenericRepository<Supplier>? _suppliers;
         private IGenericRepository<StockPurchase>? _stockPurchases;
+        private IGenericRepository<StockAdjustment>? _stockAdjustments;
         private IGenericRepository<Scrap>? _scraps;
         private IGenericRepository<ScrapSale>? _scrapSales;
         private IGenericRepository<Quotation>? _quotations;
@@ -43,6 +44,7 @@ namespace CNCPlasmaERP.Data
         public IGenericRepository<Material> Materials => _materials ??= new GenericRepository<Material>(_context);
         public IGenericRepository<Supplier> Suppliers => _suppliers ??= new GenericRepository<Supplier>(_context);
         public IGenericRepository<StockPurchase> StockPurchases => _stockPurchases ??= new GenericRepository<StockPurchase>(_context);
+        public IGenericRepository<StockAdjustment> StockAdjustments => _stockAdjustments ??= new GenericRepository<StockAdjustment>(_context);
         public IGenericRepository<Scrap> Scraps => _scraps ??= new GenericRepository<Scrap>(_context);
         public IGenericRepository<ScrapSale> ScrapSales => _scrapSales ??= new GenericRepository<ScrapSale>(_context);
         public IGenericRepository<Quotation> Quotations => _quotations ??= new GenericRepository<Quotation>(_context);

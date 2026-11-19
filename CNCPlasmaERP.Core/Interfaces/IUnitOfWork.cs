@@ -17,6 +17,7 @@ namespace CNCPlasmaERP.Core.Interfaces
         IGenericRepository<Material> Materials { get; }
         IGenericRepository<Supplier> Suppliers { get; }
         IGenericRepository<StockPurchase> StockPurchases { get; }
+        IGenericRepository<StockAdjustment> StockAdjustments { get; }
         IGenericRepository<Scrap> Scraps { get; }
         IGenericRepository<ScrapSale> ScrapSales { get; }
         IGenericRepository<Quotation> Quotations { get; }

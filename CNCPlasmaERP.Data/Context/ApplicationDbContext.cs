@@ -30,6 +30,7 @@ namespace CNCPlasmaERP.Data.Context
         public DbSet<SupplierLedgerEntry> SupplierLedgerEntries => Set<SupplierLedgerEntry>();
         public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
         public DbSet<StockPurchase> StockPurchases => Set<StockPurchase>();
+        public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
         public DbSet<Scrap> Scraps => Set<Scrap>();
         public DbSet<ScrapSale> ScrapSales => Set<ScrapSale>();
         public DbSet<Customer> Customers => Set<Customer>();

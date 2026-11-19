@@ -16,6 +16,12 @@ namespace CNCPlasmaERP.Core.Interfaces
         /// <summary>Records a goods-receipt from a supplier and increases the material's stock.</summary>
         Task RecordPurchaseAsync(StockPurchase purchase);
 
+        /// <summary>Sets a verified physical balance and records the before/after values and reason.</summary>
+        Task RecordAdjustmentAsync(StockAdjustment adjustment);
+
+        /// <summary>Recent physical-count adjustments, newest first.</summary>
+        Task<IReadOnlyList<StockAdjustment>> GetRecentAdjustmentsAsync(int count = 100);
+
         /// <summary>
         /// Records material consumed by a job. Validates sufficient stock (throws
         /// InsufficientStockException otherwise), decreases stock, snapshots the

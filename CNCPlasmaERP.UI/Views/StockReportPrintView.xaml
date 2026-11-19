@@ -29,6 +29,7 @@
                 <ColumnDefinition Width="90"/>
                 <ColumnDefinition Width="90"/>
                 <ColumnDefinition Width="90"/>
+                <ColumnDefinition Width="90"/>
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="Material" FontSize="10" FontWeight="Bold"/>
             <TextBlock Grid.Column="1" Text="Type" FontSize="10" FontWeight="Bold"/>
@@ -36,8 +37,9 @@
             <TextBlock Grid.Column="3" Text="Open Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
             <TextBlock Grid.Column="4" Text="Bought Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
             <TextBlock Grid.Column="5" Text="Used Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
-            <TextBlock Grid.Column="6" Text="Close Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
-            <TextBlock Grid.Column="7" Text="Close Sheets" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
+            <TextBlock Grid.Column="6" Text="Adj. Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
+            <TextBlock Grid.Column="7" Text="Close Kg" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
+            <TextBlock Grid.Column="8" Text="Close Sheets" FontSize="10" FontWeight="Bold" TextAlignment="Right"/>
         </Grid>
         <Rectangle Grid.Row="1" Height="1" Fill="#333333" VerticalAlignment="Bottom"/>
 
@@ -54,6 +56,7 @@
                         <ColumnDefinition Width="90"/>
                         <ColumnDefinition Width="90"/>
                         <ColumnDefinition Width="90"/>
+                        <ColumnDefinition Width="90"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding MaterialName}" FontSize="11"/>
                         <TextBlock Grid.Column="1" Text="{Binding Type}" FontSize="11"/>
@@ -61,8 +64,9 @@
                         <TextBlock Grid.Column="3" Text="{Binding OpeningKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
                         <TextBlock Grid.Column="4" Text="{Binding PurchasedKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
                         <TextBlock Grid.Column="5" Text="{Binding UsedKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
-                        <TextBlock Grid.Column="6" Text="{Binding ClosingKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
-                        <TextBlock Grid.Column="7" Text="{Binding ClosingSheets}" FontSize="11" TextAlignment="Right"/>
+                        <TextBlock Grid.Column="6" Text="{Binding AdjustmentKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
+                        <TextBlock Grid.Column="7" Text="{Binding ClosingKg, StringFormat=N2}" FontSize="11" TextAlignment="Right"/>
+                        <TextBlock Grid.Column="8" Text="{Binding ClosingSheets}" FontSize="11" TextAlignment="Right"/>
                     </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

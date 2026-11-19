@@ -42,7 +42,6 @@ namespace CNCPlasmaERP.Services
                          && u.Job.Invoice.InvoiceDate >= fromDate.Date
                          && u.Job.Invoice.InvoiceDate <= inclusiveToDate)
                 .ToListAsync();
-
             var lines = usages
                 .GroupBy(u => new { u.MaterialId, u.Material.Name, u.Material.Gauge })
                 .Select(g => new ProfitByMaterialLine
@@ -145,19 +144,29 @@ namespace CNCPlasmaERP.Services
                 .Where(u => ids.Contains(u.MaterialId))
                 .Select(u => new { u.MaterialId, u.CreatedAt, u.WeightUsedKg, u.SheetsUsed })
                 .ToListAsync();
+            var adjustments = await _unitOfWork.StockAdjustments.Query()
+                .Where(a => ids.Contains(a.MaterialId))
+                .Select(a => new { a.MaterialId, a.AdjustmentDate, a.PreviousStockKg, a.NewStockKg, a.PreviousSheetCount, a.NewSheetCount })
+                .ToListAsync();
 
             return materials.Select(material =>
             {
                 var materialPurchases = purchases.Where(p => p.MaterialId == material.Id).ToList();
                 var materialUsages = usages.Where(u => u.MaterialId == material.Id).ToList();
+                var materialAdjustments = adjustments.Where(a => a.MaterialId == material.Id).ToList();
                 var purchased = materialPurchases.Where(p => p.PurchaseDate >= from && p.PurchaseDate < until).ToList();
                 var used = materialUsages.Where(u => u.CreatedAt >= from && u.CreatedAt < until).ToList();
                 var purchasesAfter = materialPurchases.Where(p => p.PurchaseDate >= until).ToList();
                 var usagesAfter = materialUsages.Where(u => u.CreatedAt >= until).ToList();
+                var adjustmentPeriod = materialAdjustments.Where(a => a.AdjustmentDate >= from && a.AdjustmentDate < until).ToList();
+                var adjustmentsAfter = materialAdjustments.Where(a => a.AdjustmentDate >= until).ToList();
+                var adjustmentKg = adjustmentPeriod.Sum(a => a.NewStockKg - a.PreviousStockKg);
+                var adjustmentSheets = adjustmentPeriod.Sum(a => (a.NewSheetCount ?? 0) - (a.PreviousSheetCount ?? 0));
 
                 var closingKg = material.CurrentStockKg
                     - purchasesAfter.Sum(p => p.WeightKg)
-                    + usagesAfter.Sum(u => u.WeightUsedKg);
+                    + usagesAfter.Sum(u => u.WeightUsedKg)
+                    - adjustmentsAfter.Sum(a => a.NewStockKg - a.PreviousStockKg);
                 var purchasedSheets = SumNullableCounts(purchased.Select(p => p.SheetCount));
                 var usedSheets = SumNullableCounts(used.Select(u => u.SheetsUsed));
                 int? closingSheets = material.CurrentStockCount;
@@ -165,7 +174,8 @@ namespace CNCPlasmaERP.Services
                 {
                     closingSheets = closingSheets.Value
                         - purchasesAfter.Sum(p => p.SheetCount ?? 0)
-                        + usagesAfter.Sum(u => u.SheetsUsed ?? 0);
+                        + usagesAfter.Sum(u => u.SheetsUsed ?? 0)
+                        - adjustmentsAfter.Sum(a => (a.NewSheetCount ?? 0) - (a.PreviousSheetCount ?? 0));
                 }
 
                 return new StockMovementLine
@@ -176,13 +186,14 @@ namespace CNCPlasmaERP.Services
                     Gauge = material.Gauge,
                     PurchasedKg = purchased.Sum(p => p.WeightKg),
                     UsedKg = used.Sum(u => u.WeightUsedKg),
+                    AdjustmentKg = adjustmentKg,
                     ClosingKg = closingKg,
-                    OpeningKg = closingKg - purchased.Sum(p => p.WeightKg) + used.Sum(u => u.WeightUsedKg),
+                    OpeningKg = closingKg - purchased.Sum(p => p.WeightKg) + used.Sum(u => u.WeightUsedKg) - adjustmentKg,
                     PurchasedSheets = purchasedSheets,
                     UsedSheets = usedSheets,
                     ClosingSheets = closingSheets,
                     OpeningSheets = closingSheets.HasValue
-                        ? closingSheets.Value - purchasedSheets.GetValueOrDefault() + usedSheets.GetValueOrDefault()
+                        ? closingSheets.Value - purchasedSheets.GetValueOrDefault() + usedSheets.GetValueOrDefault() - adjustmentSheets
                         : null,
                     ReorderLevelKg = material.ReorderLevelKg
                 };

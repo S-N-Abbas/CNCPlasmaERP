@@ -220,6 +220,7 @@ namespace CNCPlasmaERP.UI
             services.AddTransient<ReportsViewModel>();
 
             services.AddTransient<ScrapViewModel>();
+            services.AddTransient<StockAdjustmentViewModel>();
 
 
             services.AddTransient<QuotationsViewModel>();

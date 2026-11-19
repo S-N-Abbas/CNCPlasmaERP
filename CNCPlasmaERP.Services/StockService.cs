@@ -68,6 +68,50 @@ namespace CNCPlasmaERP.Services
                 purchase.WeightKg, purchase.MaterialId, purchase.RatePerKg, purchase.SupplierId, material.CurrentStockKg);
         }
 
+        public async Task RecordAdjustmentAsync(StockAdjustment adjustment)
+        {
+            ServiceAuthorization.Require(_currentUserContext, Permission.ManageStock);
+            if (adjustment.NewStockKg < 0 || adjustment.NewSheetCount < 0)
+                throw new BusinessValidationException("Adjusted stock quantities cannot be negative.");
+            if (string.IsNullOrWhiteSpace(adjustment.Reason))
+                throw new BusinessValidationException("Enter a reason for the stock adjustment.");
+            if (adjustment.AdjustmentDate.Date != DateTime.Today)
+                throw new BusinessValidationException("A physical stock adjustment must be recorded with today's date.");
+
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable);
+            var material = await _unitOfWork.Materials.GetByIdAsync(adjustment.MaterialId)
+                ?? throw new KeyNotFoundException($"Material {adjustment.MaterialId} not found.");
+            if (!material.IsActive)
+                throw new BusinessValidationException("Stock can only be adjusted for an active material.");
+
+            adjustment.PreviousStockKg = material.CurrentStockKg;
+            adjustment.PreviousSheetCount = material.CurrentStockCount;
+            if (!adjustment.NewSheetCount.HasValue)
+                adjustment.NewSheetCount = material.CurrentStockCount;
+
+            material.CurrentStockKg = adjustment.NewStockKg;
+            material.CurrentStockCount = adjustment.NewSheetCount;
+            _unitOfWork.Materials.Update(material);
+            await _unitOfWork.StockAdjustments.AddAsync(adjustment);
+            await _unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            _logger.LogInformation(
+                "Stock adjusted for Material {MaterialId}: {PreviousKg} to {NewKg} Kg. Reason: {Reason}",
+                material.Id, adjustment.PreviousStockKg, adjustment.NewStockKg, adjustment.Reason);
+        }
+
+        public async Task<IReadOnlyList<StockAdjustment>> GetRecentAdjustmentsAsync(int count = 100)
+        {
+            ServiceAuthorization.Require(_currentUserContext, Permission.ManageStock);
+            return await _unitOfWork.StockAdjustments.Query()
+                .Include(a => a.Material)
+                .OrderByDescending(a => a.AdjustmentDate)
+                .ThenByDescending(a => a.Id)
+                .Take(count)
+                .ToListAsync();
+        }
+
         public async Task<IReadOnlyList<StockPurchase>> GetRecentPurchasesAsync(int count = 50) =>
             await GetPurchasesAuthorizedAsync(count);
 

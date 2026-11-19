@@ -12,5 +12,8 @@
         <TabItem Header="Scrap" DataContext="{Binding Scrap}">
             <views:ScrapView/>
         </TabItem>
+        <TabItem Header="Adjustments" DataContext="{Binding Adjustments}">
+            <views:StockAdjustmentView/>
+        </TabItem>
     </TabControl>
 </UserControl>

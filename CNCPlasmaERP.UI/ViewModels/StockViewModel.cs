@@ -17,17 +17,20 @@ namespace CNCPlasmaERP.UI.ViewModels
             MaterialsViewModel materialsViewModel,
             StockPurchaseViewModel purchaseViewModel,
             ScrapViewModel scrapViewModel,
+            StockAdjustmentViewModel adjustmentViewModel,
             ILogger<StockViewModel> logger)
             : base(logger)
         {
             Materials = materialsViewModel;
             Purchases = purchaseViewModel;
             Scrap = scrapViewModel;
+            Adjustments = adjustmentViewModel;
         }
 
         public MaterialsViewModel Materials { get; }
         public StockPurchaseViewModel Purchases { get; }
         public ScrapViewModel Scrap { get; }
+        public StockAdjustmentViewModel Adjustments { get; }
 
         [ObservableProperty]
         private int selectedTabIndex;
@@ -44,6 +47,9 @@ namespace CNCPlasmaERP.UI.ViewModels
                     break;
                 case 2:
                     Scrap.LoadCommand.Execute(null);
+                    break;
+                case 3:
+                    Adjustments.LoadCommand.Execute(null);
                     break;
             }
         }

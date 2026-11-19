@@ -38,6 +38,7 @@
                     <DataGridTextColumn Header="Opening (Kg)" Binding="{Binding OpeningKg, StringFormat=N2}" Width="105"/>
                     <DataGridTextColumn Header="Purchased (Kg)" Binding="{Binding PurchasedKg, StringFormat=N2}" Width="110"/>
                     <DataGridTextColumn Header="Used (Kg)" Binding="{Binding UsedKg, StringFormat=N2}" Width="95"/>
+                    <DataGridTextColumn Header="Adjusted (Kg)" Binding="{Binding AdjustmentKg, StringFormat=N2}" Width="105"/>
                     <DataGridTextColumn Header="Closing (Kg)" Binding="{Binding ClosingKg, StringFormat=N2}" Width="105"/>
                     <DataGridTextColumn Header="Opening Sheets" Binding="{Binding OpeningSheets}" Width="100"/>
                     <DataGridTextColumn Header="Bought Sheets" Binding="{Binding PurchasedSheets}" Width="100"/>

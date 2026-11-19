@@ -10,6 +10,7 @@ namespace CNCPlasmaERP.Core.Reports
         public decimal OpeningKg { get; set; }
         public decimal PurchasedKg { get; set; }
         public decimal UsedKg { get; set; }
+        public decimal AdjustmentKg { get; set; }
         public decimal ClosingKg { get; set; }
         public int? OpeningSheets { get; set; }
         public int? PurchasedSheets { get; set; }
