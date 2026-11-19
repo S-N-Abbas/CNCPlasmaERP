@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CNCPlasmaERP.Core.Common;
 using CNCPlasmaERP.Core.Enums;
 
@@ -26,5 +27,6 @@ namespace CNCPlasmaERP.Core.Entities
 
         public int? CreatedByUserId { get; set; }
         public User? CreatedByUser { get; set; }
+        public ICollection<ExpenseCorrection> Corrections { get; set; } = new List<ExpenseCorrection>();
     }
 }

@@ -25,11 +25,14 @@ namespace CNCPlasmaERP.UI.Views
             {
                 return;
             }
+            printDialog.PrintTicket.PageOrientation = System.Printing.PageOrientation.Landscape;
 
             var printData = new StockPrintData
             {
                 Settings = vm.CompanySettings,
-                Materials = vm.Materials.ToList()
+                Materials = vm.Materials.ToList(),
+                FromDate = vm.FromDate ?? System.DateTime.Today.AddMonths(-1),
+                ToDate = vm.ToDate ?? System.DateTime.Today
             };
 
             var printView = new StockReportPrintView

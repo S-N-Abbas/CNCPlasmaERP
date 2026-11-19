@@ -8,7 +8,14 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Background="White" CornerRadius="8" BorderBrush="#E4E7EC" BorderThickness="1" Padding="16" Margin="0,0,0,16">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <DatePicker SelectedDate="{Binding FromDate, UpdateSourceTrigger=PropertyChanged}" Width="130" Margin="0,0,14,0"/>
+                    <TextBlock Text="To" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <DatePicker SelectedDate="{Binding ToDate, UpdateSourceTrigger=PropertyChanged}" Width="130"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"
                         Command="{Binding LoadCommand}"
                         Height="36"
@@ -17,7 +24,8 @@
                 <Button Content="Print (A4)" Style="{StaticResource PrimaryButton}" Click="PrintButton_Click"
                         Height="36"
                         Width="100" />
-            </StackPanel>
+                </StackPanel>
+            </DockPanel>
         </Border>
 
         <Border Grid.Row="1" Background="White" CornerRadius="8" BorderBrush="#E4E7EC" BorderThickness="1">
@@ -27,8 +35,14 @@
                     <DataGridTextColumn Header="Material" Binding="{Binding Name}" Width="*"/>
                     <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="90"/>
                     <DataGridTextColumn Header="Gauge" Binding="{Binding Gauge}" Width="90"/>
-                    <DataGridTextColumn Header="Stock (Kg)" Binding="{Binding CurrentStockKg, StringFormat=N2}" Width="100"/>
-                    <DataGridTextColumn Header="Sheets" Binding="{Binding CurrentStockCount}" Width="80"/>
+                    <DataGridTextColumn Header="Opening (Kg)" Binding="{Binding OpeningKg, StringFormat=N2}" Width="105"/>
+                    <DataGridTextColumn Header="Purchased (Kg)" Binding="{Binding PurchasedKg, StringFormat=N2}" Width="110"/>
+                    <DataGridTextColumn Header="Used (Kg)" Binding="{Binding UsedKg, StringFormat=N2}" Width="95"/>
+                    <DataGridTextColumn Header="Closing (Kg)" Binding="{Binding ClosingKg, StringFormat=N2}" Width="105"/>
+                    <DataGridTextColumn Header="Opening Sheets" Binding="{Binding OpeningSheets}" Width="100"/>
+                    <DataGridTextColumn Header="Bought Sheets" Binding="{Binding PurchasedSheets}" Width="100"/>
+                    <DataGridTextColumn Header="Used Sheets" Binding="{Binding UsedSheets}" Width="90"/>
+                    <DataGridTextColumn Header="Closing Sheets" Binding="{Binding ClosingSheets}" Width="100"/>
                     <DataGridTextColumn Header="Reorder (Kg)" Binding="{Binding ReorderLevelKg, StringFormat=N2}" Width="100"/>
                 </DataGrid.Columns>
             </DataGrid>

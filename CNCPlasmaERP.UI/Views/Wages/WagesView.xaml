@@ -15,7 +15,14 @@
                 BorderBrush="{DynamicResource MahApps.Brushes.Gray8}"
                 BorderThickness="1"
                 Margin="0,0,16,0">
-            <DataGrid ItemsSource="{Binding WagePayments}"
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,10">
+                <StackPanel Margin="0,0,10,0"><TextBlock Text="From" FontSize="11" FontWeight="SemiBold"/><DatePicker SelectedDate="{Binding FromDate}"/></StackPanel>
+                <StackPanel Margin="0,0,10,0"><TextBlock Text="To" FontSize="11" FontWeight="SemiBold"/><DatePicker SelectedDate="{Binding ToDate}"/></StackPanel>
+                <Button Content="Apply dates" Command="{Binding LoadCommand}" VerticalAlignment="Bottom" Margin="0,0,10,0"/>
+              </StackPanel>
+            <DataGrid Grid.Row="1" ItemsSource="{Binding WagePayments}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       HeadersVisibility="Column"
@@ -56,8 +63,16 @@
                     <DataGridTextColumn Header="Notes"
                                         Binding="{Binding Description}"
                                         Width="180" />
+                    <DataGridTemplateColumn Header="" Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Edit" Padding="8,3" Command="{Binding DataContext.EditWageCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
+            </Grid>
         </Border>
 
         <!-- Right Side: Record Wage Payment Form -->
@@ -69,11 +84,14 @@
                 Padding="20">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="Record Wage Payment"
+                    <TextBlock Text="{Binding FormTitle}"
                                FontSize="16"
                                FontWeight="Bold"
                                Foreground="{DynamicResource MahApps.Brushes.Text}"
                                Margin="0,0,0,16" />
+
+                    <TextBlock Text="Payment date" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <DatePicker SelectedDate="{Binding ExpenseDate}" Margin="0,0,0,10"/>
 
                     <!-- Worker Name -->
                     <TextBox Text="{Binding WorkerName, UpdateSourceTrigger=PropertyChanged}"
@@ -92,6 +110,11 @@
                              FontSize="13"
                              Margin="0,0,0,12"
                              Style="{StaticResource MahApps.Styles.TextBox}" />
+
+                    <TextBlock Text="Payment reference (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ReferenceNumber, UpdateSourceTrigger=PropertyChanged}"
+                             mah:TextBoxHelper.Watermark="Cheque / transfer reference" Margin="0,0,0,10"
+                             Style="{StaticResource MahApps.Styles.TextBox}"/>
 
                     <!-- Payment Method Select -->
                     <ComboBox ItemsSource="{Binding PaymentMethods}"
@@ -113,6 +136,23 @@
                              Margin="0,0,0,16"
                              Style="{StaticResource MahApps.Styles.TextBox}" />
 
+                    <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="Correction reason (required)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding CorrectionReason, UpdateSourceTrigger=PropertyChanged}"
+                                 mah:TextBoxHelper.Watermark="Explain why this wage payment is being corrected"
+                                 AcceptsReturn="True" Height="48" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <Expander Header="Correction history" Margin="0,0,0,10">
+                            <DataGrid ItemsSource="{Binding CorrectionHistory}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Height="100" RowHeight="28">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Changed" Binding="{Binding ChangedAt, StringFormat=dd-MMM-yy HH:mm}" Width="120"/>
+                                    <DataGridTextColumn Header="From" Binding="{Binding PreviousAmount, StringFormat=N2}" Width="80"/>
+                                    <DataGridTextColumn Header="To" Binding="{Binding NewAmount, StringFormat=N2}" Width="80"/>
+                                    <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Expander>
+                    </StackPanel>
+
                     <!-- Error Display -->
                     <TextBlock Text="{Binding ErrorMessage}"
                                Foreground="#D92D20"
@@ -122,11 +162,13 @@
                                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
 
                     <!-- Action Button -->
-                    <Button Content="Record Payment"
+                    <Button Content="{Binding FormButtonText}"
                             Style="{StaticResource PrimaryButton}"
                             Height="36"
-                            Command="{Binding AddWagePaymentCommand}"
+                            Command="{Binding SaveWageCommand}"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}" />
+                    <Button Content="Cancel correction" Command="{Binding CancelEditCommand}" Margin="0,8,0,0"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </StackPanel>
             </ScrollViewer>
         </Border>

@@ -289,6 +289,90 @@ namespace CNCPlasmaERP.Data.Migrations
                     b.ToTable("Expenses", (string)null);
                 });
 
+            modelBuilder.Entity("CNCPlasmaERP.Core.Entities.ExpenseCorrection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExpenseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("NewAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("NewCategory")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NewDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("NewExpenseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NewMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NewPaidTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewReferenceNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PreviousAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PreviousCategory")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PreviousDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PreviousExpenseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PreviousMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PreviousPaidTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PreviousReferenceNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("ExpenseId", "ChangedAt");
+
+                    b.ToTable("ExpenseCorrections", (string)null);
+                });
+
             modelBuilder.Entity("CNCPlasmaERP.Core.Entities.Invoice", b =>
                 {
                     b.Property<int>("Id")
@@ -1275,6 +1359,24 @@ namespace CNCPlasmaERP.Data.Migrations
                     b.Navigation("CreatedByUser");
                 });
 
+            modelBuilder.Entity("CNCPlasmaERP.Core.Entities.ExpenseCorrection", b =>
+                {
+                    b.HasOne("CNCPlasmaERP.Core.Entities.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CNCPlasmaERP.Core.Entities.Expense", "Expense")
+                        .WithMany("Corrections")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("Expense");
+                });
+
             modelBuilder.Entity("CNCPlasmaERP.Core.Entities.Invoice", b =>
                 {
                     b.HasOne("CNCPlasmaERP.Core.Entities.User", "CreatedByUser")
@@ -1537,6 +1639,11 @@ namespace CNCPlasmaERP.Data.Migrations
                     b.Navigation("Payments");
 
                     b.Navigation("Quotations");
+                });
+
+            modelBuilder.Entity("CNCPlasmaERP.Core.Entities.Expense", b =>
+                {
+                    b.Navigation("Corrections");
                 });
 
             modelBuilder.Entity("CNCPlasmaERP.Core.Entities.Invoice", b =>

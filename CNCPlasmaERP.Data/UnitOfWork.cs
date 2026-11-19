@@ -24,6 +24,7 @@ namespace CNCPlasmaERP.Data
         private IGenericRepository<InvoiceAdjustment>? _invoiceAdjustments;
         private IGenericRepository<Payment>? _payments;
         private IGenericRepository<Expense>? _expenses;
+        private IGenericRepository<ExpenseCorrection>? _expenseCorrections;
         private IGenericRepository<User>? _users;
         private IGenericRepository<CustomerLedgerEntry>? _ledgerEntries;
         private IGenericRepository<SupplierLedgerEntry>? _supplierLedgerEntries;
@@ -51,6 +52,7 @@ namespace CNCPlasmaERP.Data
         public IGenericRepository<InvoiceAdjustment> InvoiceAdjustments => _invoiceAdjustments ??= new GenericRepository<InvoiceAdjustment>(_context);
         public IGenericRepository<Payment> Payments => _payments ??= new GenericRepository<Payment>(_context);
         public IGenericRepository<Expense> Expenses => _expenses ??= new GenericRepository<Expense>(_context);
+        public IGenericRepository<ExpenseCorrection> ExpenseCorrections => _expenseCorrections ??= new GenericRepository<ExpenseCorrection>(_context);
         public IGenericRepository<User> Users => _users ??= new GenericRepository<User>(_context);
         public IGenericRepository<CustomerLedgerEntry> LedgerEntries => _ledgerEntries ??= new GenericRepository<CustomerLedgerEntry>(_context);
         public IGenericRepository<SupplierLedgerEntry> SupplierLedgerEntries => _supplierLedgerEntries ??= new GenericRepository<SupplierLedgerEntry>(_context);

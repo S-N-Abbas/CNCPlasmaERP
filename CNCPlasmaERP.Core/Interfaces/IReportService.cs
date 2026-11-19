@@ -16,5 +16,8 @@ namespace CNCPlasmaERP.Core.Interfaces
 
         /// <summary>Current stock levels for every active material.</summary>
         Task<IReadOnlyList<Material>> GetStockReportAsync();
+
+        /// <summary>Stock purchased, consumed, and balance reconstructed for a date range.</summary>
+        Task<IReadOnlyList<StockMovementLine>> GetStockMovementReportAsync(DateTime fromDate, DateTime toDate);
     }
 }

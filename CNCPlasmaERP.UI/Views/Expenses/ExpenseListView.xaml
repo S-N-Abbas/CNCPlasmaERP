@@ -3,150 +3,84 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
     <Grid Margin="16">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="340" />
-        </Grid.ColumnDefinitions>
-
-        <!-- Expenses DataGrid -->
-        <Border Grid.Column="0"
-                Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
-                CornerRadius="6"
-                BorderBrush="{DynamicResource MahApps.Brushes.Gray8}"
-                BorderThickness="1"
-                Margin="0,0,16,0">
-            <DataGrid ItemsSource="{Binding Expenses}"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      BorderThickness="0"
-                      RowHeight="38"
-                      Style="{StaticResource MahApps.Styles.DataGrid}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Date"
-                                        Binding="{Binding ExpenseDate, StringFormat=dd-MMM-yyyy}"
-                                        Width="110" />
-
-                    <DataGridTextColumn Header="Category"
-                                        Binding="{Binding Category}"
-                                        Width="120" />
-
-                    <DataGridTextColumn Header="Paid To"
-                                        Binding="{Binding PaidTo}"
-                                        Width="*" />
-
-                    <DataGridTextColumn Header="Amount"
-                                        Binding="{Binding Amount, StringFormat=N2}"
-                                        Width="110">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment"
-                                        Value="Right" />
-                                <Setter Property="Margin"
-                                        Value="0,0,12,0" />
-                                <Setter Property="VerticalAlignment"
-                                        Value="Center" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-
-                    <DataGridTextColumn Header="Method"
-                                        Binding="{Binding Method}"
-                                        Width="100" />
-                </DataGrid.Columns>
-            </DataGrid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="350"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                CornerRadius="6" BorderBrush="{DynamicResource MahApps.Brushes.Gray8}"
+                BorderThickness="1" Margin="0,0,16,0">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,10">
+                    <StackPanel Margin="0,0,10,0"><TextBlock Text="From" FontSize="11" FontWeight="SemiBold"/><DatePicker SelectedDate="{Binding FromDate}"/></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><TextBlock Text="To" FontSize="11" FontWeight="SemiBold"/><DatePicker SelectedDate="{Binding ToDate}"/></StackPanel>
+                    <Button Content="Apply dates" Command="{Binding LoadCommand}" VerticalAlignment="Bottom" Margin="0,0,10,0"/>
+                    <TextBlock VerticalAlignment="Bottom" Margin="0,0,0,7" Foreground="{DynamicResource MahApps.Brushes.Gray3}">
+                        <Run Text="Records: "/><Run Text="{Binding Expenses.Count, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Expenses}" AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0" RowHeight="38"
+                          Style="{StaticResource MahApps.Styles.DataGrid}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding ExpenseDate, StringFormat=dd-MMM-yyyy}" Width="110"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="115"/>
+                        <DataGridTextColumn Header="Paid To" Binding="{Binding PaidTo}" Width="*"/>
+                        <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="Method" Binding="{Binding Method}" Width="90"/>
+                        <DataGridTemplateColumn Header="" Width="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Edit" Padding="8,3" Command="{Binding DataContext.EditExpenseCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
         </Border>
 
-        <!-- Add Expense Sidebar Form -->
-        <Border Grid.Column="1"
-                Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
-                CornerRadius="6"
-                BorderBrush="{DynamicResource MahApps.Brushes.Gray8}"
-                BorderThickness="1"
-                Padding="18">
+        <Border Grid.Column="1" Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                CornerRadius="6" BorderBrush="{DynamicResource MahApps.Brushes.Gray8}" BorderThickness="1" Padding="18">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="Add Expense"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource MahApps.Brushes.Text}"
-                               Margin="0,0,0,16" />
+                    <TextBlock Text="{Binding FormTitle}" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+                    <TextBlock Text="Expense date" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <DatePicker SelectedDate="{Binding ExpenseDate}" Margin="0,0,0,10"/>
+                    <TextBlock Text="Category" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding NewCategory}" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.ComboBox}"/>
+                    <TextBlock Text="Amount" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewAmount, Converter={StaticResource DecimalTextConverter}, UpdateSourceTrigger=PropertyChanged}" mah:TextBoxHelper.Watermark="Amount" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.TextBox}"/>
+                    <TextBlock Text="Paid to (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewPaidTo, UpdateSourceTrigger=PropertyChanged}" mah:TextBoxHelper.Watermark="Payee or vendor" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.TextBox}"/>
+                    <TextBlock Text="Payment method" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding NewMethod}" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.ComboBox}"/>
+                    <TextBlock Text="Reference number (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewReferenceNumber, UpdateSourceTrigger=PropertyChanged}" mah:TextBoxHelper.Watermark="Cheque / transfer reference" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.TextBox}"/>
+                    <TextBlock Text="Description (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}" mah:TextBoxHelper.Watermark="What was this expense for?" AcceptsReturn="True" Height="58" TextWrapping="Wrap" Margin="0,0,0,10" Style="{StaticResource MahApps.Styles.TextBox}"/>
 
-                    <!-- Category Selection -->
-                    <ComboBox ItemsSource="{Binding Categories}"
-                              SelectedItem="{Binding NewCategory}"
-                              IsEditable="True"
-                              IsTextSearchEnabled="True"
-                              TextSearch.TextPath="."
-                              StaysOpenOnEdit="True"
-                              mah:TextBoxHelper.Watermark="Select Category"
-                              mah:TextBoxHelper.UseFloatingWatermark="True"
-                              FontSize="13"
-                              Margin="0,0,0,12"
-                              Style="{StaticResource MahApps.Styles.ComboBox}" />
+                    <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="Correction reason (required)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding CorrectionReason, UpdateSourceTrigger=PropertyChanged}" mah:TextBoxHelper.Watermark="Explain why this expense is being corrected" AcceptsReturn="True" Height="48" TextWrapping="Wrap" Margin="0,0,0,8" Style="{StaticResource MahApps.Styles.TextBox}"/>
+                        <Expander Header="Correction history" Margin="0,0,0,10">
+                            <DataGrid ItemsSource="{Binding CorrectionHistory}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Height="100" RowHeight="28">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Changed" Binding="{Binding ChangedAt, StringFormat=dd-MMM-yy HH:mm}" Width="120"/>
+                                    <DataGridTextColumn Header="From" Binding="{Binding PreviousAmount, StringFormat=N2}" Width="80"/>
+                                    <DataGridTextColumn Header="To" Binding="{Binding NewAmount, StringFormat=N2}" Width="80"/>
+                                    <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Expander>
+                    </StackPanel>
 
-                    <!-- Amount Input -->
-                    <TextBox Text="{Binding NewAmount, Converter={StaticResource DecimalTextConverter}, UpdateSourceTrigger=PropertyChanged}"
-                             mah:TextBoxHelper.Watermark="Amount"
-                             mah:TextBoxHelper.UseFloatingWatermark="True"
-                             mah:TextBoxHelper.ClearTextButton="True"
-                             FontSize="13"
-                             Margin="0,0,0,12"
-                             Style="{StaticResource MahApps.Styles.TextBox}" />
-
-                    <!-- Paid To Input -->
-                    <TextBox Text="{Binding NewPaidTo, UpdateSourceTrigger=PropertyChanged}"
-                             mah:TextBoxHelper.Watermark="Paid To (optional)"
-                             mah:TextBoxHelper.UseFloatingWatermark="True"
-                             mah:TextBoxHelper.ClearTextButton="True"
-                             FontSize="13"
-                             Margin="0,0,0,12"
-                             Style="{StaticResource MahApps.Styles.TextBox}" />
-
-                    <!-- Payment Method Dropdown -->
-                    <ComboBox ItemsSource="{Binding PaymentMethods}"
-                              SelectedItem="{Binding NewMethod}"
-                              mah:TextBoxHelper.Watermark="Select Method"
-                              mah:TextBoxHelper.UseFloatingWatermark="True"
-                              FontSize="13"
-                              Margin="0,0,0,12"
-                              Style="{StaticResource MahApps.Styles.ComboBox}" />
-
-                    <!-- Reference Number Input -->
-                    <TextBox Text="{Binding NewReferenceNumber, UpdateSourceTrigger=PropertyChanged}"
-                             mah:TextBoxHelper.Watermark="Reference # (optional)"
-                             mah:TextBoxHelper.UseFloatingWatermark="True"
-                             mah:TextBoxHelper.ClearTextButton="True"
-                             FontSize="13"
-                             Margin="0,0,0,12"
-                             Style="{StaticResource MahApps.Styles.TextBox}" />
-
-                    <!-- Description Input -->
-                    <TextBox Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}"
-                             mah:TextBoxHelper.Watermark="Description (optional)"
-                             mah:TextBoxHelper.UseFloatingWatermark="True"
-                             AcceptsReturn="True"
-                             Height="60"
-                             TextWrapping="Wrap"
-                             FontSize="13"
-                             Margin="0,0,0,16"
-                             Style="{StaticResource MahApps.Styles.TextBox}" />
-
-                    <!-- Error Display -->
-                    <TextBlock Text="{Binding ErrorMessage}"
-                               Foreground="#D92D20"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Margin="0,0,0,12"
-                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                    <!-- Action Button -->
-                    <Button Content="Add Expense"
-                            Style="{StaticResource PrimaryButton}"
-                            Command="{Binding AddExpenseCommand}"
-                            Height="36"
-                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#D92D20" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="#16804A" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <Button Content="{Binding FormButtonText}" Style="{StaticResource PrimaryButton}" Command="{Binding SaveExpenseCommand}" Height="36"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
+                    <Button Content="Cancel correction" Command="{Binding CancelEditCommand}" Margin="0,8,0,0"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </StackPanel>
             </ScrollViewer>
         </Border>

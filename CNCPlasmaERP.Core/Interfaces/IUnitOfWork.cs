@@ -26,6 +26,7 @@ namespace CNCPlasmaERP.Core.Interfaces
         IGenericRepository<InvoiceAdjustment> InvoiceAdjustments { get; }
         IGenericRepository<Payment> Payments { get; }
         IGenericRepository<Expense> Expenses { get; }
+        IGenericRepository<ExpenseCorrection> ExpenseCorrections { get; }
         IGenericRepository<User> Users { get; }
         IGenericRepository<CustomerLedgerEntry> LedgerEntries { get; }
         IGenericRepository<SupplierLedgerEntry> SupplierLedgerEntries { get; }

@@ -43,6 +43,7 @@ namespace CNCPlasmaERP.Data.Context
         public DbSet<InvoiceAdjustment> InvoiceAdjustments => Set<InvoiceAdjustment>();
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<Expense> Expenses => Set<Expense>();
+        public DbSet<ExpenseCorrection> ExpenseCorrections => Set<ExpenseCorrection>();
         public DbSet<User> Users => Set<User>();
         public DbSet<AppSettings> AppSettings => Set<AppSettings>();
 

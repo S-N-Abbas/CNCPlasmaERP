@@ -119,5 +119,80 @@ namespace CNCPlasmaERP.Services
             var materials = await _unitOfWork.Materials.FindAsync(m => m.IsActive);
             return materials.OrderBy(m => m.Name).ToList();
         }
+
+        public async Task<IReadOnlyList<StockMovementLine>> GetStockMovementReportAsync(DateTime fromDate, DateTime toDate)
+        {
+            ServiceAuthorization.Require(_currentUserContext, Permission.ManageStock);
+            var from = fromDate.Date;
+            var until = toDate.Date.AddDays(1);
+            if (from > toDate.Date)
+                throw new ArgumentException("The start date must be on or before the end date.", nameof(fromDate));
+
+            var materials = await _unitOfWork.Materials.Query()
+                .Where(m => m.IsActive)
+                .OrderBy(m => m.Name)
+                .ToListAsync();
+            var ids = materials.Select(m => m.Id).ToList();
+
+            // Use transaction dates consistently: purchases use PurchaseDate and consumption uses
+            // the audit timestamp (CreatedAt). Current balances let us reconstruct the balance at
+            // the end of the selected period, including stock on hand before recorded transactions.
+            var purchases = await _unitOfWork.StockPurchases.Query()
+                .Where(p => ids.Contains(p.MaterialId))
+                .Select(p => new { p.MaterialId, p.PurchaseDate, p.WeightKg, p.SheetCount })
+                .ToListAsync();
+            var usages = await _unitOfWork.JobMaterialUsages.Query()
+                .Where(u => ids.Contains(u.MaterialId))
+                .Select(u => new { u.MaterialId, u.CreatedAt, u.WeightUsedKg, u.SheetsUsed })
+                .ToListAsync();
+
+            return materials.Select(material =>
+            {
+                var materialPurchases = purchases.Where(p => p.MaterialId == material.Id).ToList();
+                var materialUsages = usages.Where(u => u.MaterialId == material.Id).ToList();
+                var purchased = materialPurchases.Where(p => p.PurchaseDate >= from && p.PurchaseDate < until).ToList();
+                var used = materialUsages.Where(u => u.CreatedAt >= from && u.CreatedAt < until).ToList();
+                var purchasesAfter = materialPurchases.Where(p => p.PurchaseDate >= until).ToList();
+                var usagesAfter = materialUsages.Where(u => u.CreatedAt >= until).ToList();
+
+                var closingKg = material.CurrentStockKg
+                    - purchasesAfter.Sum(p => p.WeightKg)
+                    + usagesAfter.Sum(u => u.WeightUsedKg);
+                var purchasedSheets = SumNullableCounts(purchased.Select(p => p.SheetCount));
+                var usedSheets = SumNullableCounts(used.Select(u => u.SheetsUsed));
+                int? closingSheets = material.CurrentStockCount;
+                if (closingSheets.HasValue)
+                {
+                    closingSheets = closingSheets.Value
+                        - purchasesAfter.Sum(p => p.SheetCount ?? 0)
+                        + usagesAfter.Sum(u => u.SheetsUsed ?? 0);
+                }
+
+                return new StockMovementLine
+                {
+                    MaterialId = material.Id,
+                    MaterialName = material.Name,
+                    Type = material.Type.ToString(),
+                    Gauge = material.Gauge,
+                    PurchasedKg = purchased.Sum(p => p.WeightKg),
+                    UsedKg = used.Sum(u => u.WeightUsedKg),
+                    ClosingKg = closingKg,
+                    OpeningKg = closingKg - purchased.Sum(p => p.WeightKg) + used.Sum(u => u.WeightUsedKg),
+                    PurchasedSheets = purchasedSheets,
+                    UsedSheets = usedSheets,
+                    ClosingSheets = closingSheets,
+                    OpeningSheets = closingSheets.HasValue
+                        ? closingSheets.Value - purchasedSheets.GetValueOrDefault() + usedSheets.GetValueOrDefault()
+                        : null,
+                    ReorderLevelKg = material.ReorderLevelKg
+                };
+            }).ToList();
+        }
+
+        private static int? SumNullableCounts(IEnumerable<int?> values)
+        {
+            var counts = values.ToList();
+            return counts.Any(v => v.HasValue) ? counts.Sum(v => v ?? 0) : null;
+        }
     }
 }

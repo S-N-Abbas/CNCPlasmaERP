@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CNCPlasmaERP.Core.Entities;
 using CNCPlasmaERP.Core.Interfaces;
+using CNCPlasmaERP.Core.Reports;
 using CNCPlasmaERP.UI.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,10 +21,17 @@ namespace CNCPlasmaERP.UI.ViewModels
             _reportService = reportService;
             _settingsService = settingsService;
 
-            _ = LoadAsync();
+            fromDate = DateTime.Today.AddMonths(-1);
+            toDate = DateTime.Today;
         }
 
-        public ObservableCollection<Material> Materials { get; } = new();
+        public ObservableCollection<StockMovementLine> Materials { get; } = new();
+
+        [ObservableProperty]
+        private DateTime? fromDate;
+
+        [ObservableProperty]
+        private DateTime? toDate;
 
         [ObservableProperty]
         private AppSettings? companySettings;
@@ -33,7 +41,12 @@ namespace CNCPlasmaERP.UI.ViewModels
 
         private async Task LoadDataAsync()
         {
-            var materials = await _reportService.GetStockReportAsync();
+            var from = FromDate ?? DateTime.Today.AddMonths(-1);
+            var to = ToDate ?? DateTime.Today;
+            if (from.Date > to.Date)
+                throw new InvalidOperationException("The start date must be on or before the end date.");
+
+            var materials = await _reportService.GetStockMovementReportAsync(from, to);
             Materials.Clear();
             foreach (var material in materials)
             {
