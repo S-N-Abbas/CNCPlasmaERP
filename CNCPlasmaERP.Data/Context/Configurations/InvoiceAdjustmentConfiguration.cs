@@ -13,6 +13,12 @@ namespace CNCPlasmaERP.Data.Context.Configurations
             builder.Property(a => a.NewOtherCharges).HasPrecision(18, 2);
             builder.Property(a => a.PreviousDiscountAmount).HasPrecision(18, 2);
             builder.Property(a => a.NewDiscountAmount).HasPrecision(18, 2);
+            builder.Property(a => a.PreviousServiceCharges).HasPrecision(18, 2);
+            builder.Property(a => a.NewServiceCharges).HasPrecision(18, 2);
+            builder.Property(a => a.PreviousCarriageCharges).HasPrecision(18, 2);
+            builder.Property(a => a.NewCarriageCharges).HasPrecision(18, 2);
+            builder.Property(a => a.PreviousPaidAmount).HasPrecision(18, 2);
+            builder.Property(a => a.NewPaidAmount).HasPrecision(18, 2);
             builder.Property(a => a.PreviousTaxAmount).HasPrecision(18, 2);
             builder.Property(a => a.NewTaxAmount).HasPrecision(18, 2);
             builder.Property(a => a.PreviousGrandTotal).HasPrecision(18, 2);

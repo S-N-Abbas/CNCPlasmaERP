@@ -29,6 +29,10 @@ namespace CNCPlasmaERP.UI
         private IHost? _host;
         private IServiceScope? _mainScope;
 
+        public T ResolveRequiredService<T>() where T : notnull =>
+            (_mainScope?.ServiceProvider ?? throw new InvalidOperationException("The signed-in application scope is not available."))
+                .GetRequiredService<T>();
+
         protected override async void OnStartup(StartupEventArgs e)
         {
             // Prevent WPF from shutting down when the LoginWindow closes before MainWindow opens
@@ -203,6 +207,7 @@ namespace CNCPlasmaERP.UI
             services.AddTransient<JobsViewModel>();
             services.AddTransient<GenerateInvoiceViewModel>();
             services.AddTransient<InvoiceListViewModel>();
+            services.AddTransient<InvoiceEditViewModel>();
             services.AddTransient<PaymentsViewModel>();
             services.AddTransient<InvoicingViewModel>();
 

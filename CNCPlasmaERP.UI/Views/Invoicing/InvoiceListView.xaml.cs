@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Threading.Tasks;
 using CNCPlasmaERP.UI.ViewModels;
 
 namespace CNCPlasmaERP.UI.Views
@@ -44,6 +45,20 @@ namespace CNCPlasmaERP.UI.Views
             printView.UpdateLayout();
 
             printDialog.PrintVisual(printView, $"Invoice {vm.PrintPreviewData.Invoice.InvoiceNumber}");
+        }
+
+        private async void EditButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not InvoiceListViewModel vm || vm.SelectedInvoiceDetail is null)
+                return;
+
+            var editorViewModel = ((App)Application.Current).ResolveRequiredService<InvoiceEditViewModel>();
+            var editor = new InvoiceEditWindow(editorViewModel, vm.SelectedInvoiceDetail.Id)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            if (editor.ShowDialog() == true)
+                await vm.RefreshAsync();
         }
     }
 }

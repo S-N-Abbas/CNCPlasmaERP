@@ -482,6 +482,10 @@ namespace CNCPlasmaERP.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("NewCarriageCharges")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("NewDiscountAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -494,7 +498,19 @@ namespace CNCPlasmaERP.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("NewPaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("NewServiceCharges")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("NewTaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousCarriageCharges")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -507,6 +523,14 @@ namespace CNCPlasmaERP.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("PreviousOtherCharges")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousPaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousServiceCharges")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 

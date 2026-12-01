@@ -218,13 +218,17 @@ namespace CNCPlasmaERP.Services
                 .ToList();
         }
 
-        public async Task AdjustInvoiceAsync(int invoiceId, decimal otherCharges, decimal discountAmount, string reason, int? adjustedByUserId)
+        public async Task AdjustInvoiceAsync(int invoiceId, decimal serviceCharges, decimal carriageCharges,
+            decimal otherCharges, decimal discountAmount, decimal paidAmount, string reason, int? adjustedByUserId)
         {
             ServiceAuthorization.Require(_currentUserContext, Permission.ManageInvoicesPayments);
-            if (otherCharges < 0 || discountAmount < 0)
-                throw new BusinessValidationException("Other charges and discount cannot be negative.");
+            if (serviceCharges < 0 || carriageCharges < 0 || otherCharges < 0 || discountAmount < 0 || paidAmount < 0)
+                throw new BusinessValidationException("Charges, discount, and amount paid cannot be negative.");
+            serviceCharges = Math.Round(serviceCharges, 2, MidpointRounding.AwayFromZero);
+            carriageCharges = Math.Round(carriageCharges, 2, MidpointRounding.AwayFromZero);
             otherCharges = Math.Round(otherCharges, 2, MidpointRounding.AwayFromZero);
             discountAmount = Math.Round(discountAmount, 2, MidpointRounding.AwayFromZero);
+            paidAmount = Math.Round(paidAmount, 2, MidpointRounding.AwayFromZero);
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5 || reason.Trim().Length > 500)
                 throw new BusinessValidationException("Enter a correction reason between 5 and 500 characters.");
 
@@ -234,10 +238,21 @@ namespace CNCPlasmaERP.Services
             {
                 var invoice = await _unitOfWork.Invoices.Query()
                     .Include(i => i.Customer)
+                    .Include(i => i.Items)
                     .FirstOrDefaultAsync(i => i.Id == invoiceId)
                     ?? throw new KeyNotFoundException($"Invoice {invoiceId} not found.");
                 if (invoice.Status == InvoiceStatus.Cancelled)
                     throw new BusinessValidationException("A cancelled invoice cannot be adjusted.");
+
+                var previousServiceCharges = invoice.Items.Where(i => i.ItemType == InvoiceItemType.Service).Sum(i => i.Amount);
+                var previousCarriageCharges = invoice.Items.Where(i => i.ItemType == InvoiceItemType.Carriage).Sum(i => i.Amount);
+                if (serviceCharges == previousServiceCharges && carriageCharges == previousCarriageCharges &&
+                    otherCharges == invoice.OtherCharges && discountAmount == invoice.DiscountAmount && paidAmount == invoice.PaidAmount)
+                    throw new BusinessValidationException("There are no invoice changes to save.");
+
+                SetChargeLine(invoice, InvoiceItemType.Service, "Cutting / Bending Service Charges", serviceCharges);
+                SetChargeLine(invoice, InvoiceItemType.Carriage, "Carriage / Delivery Charges", carriageCharges);
+                invoice.SubTotal = invoice.Items.Sum(i => i.Amount);
 
                 var discountBase = invoice.SubTotal + otherCharges;
                 if (discountAmount > discountBase)
@@ -250,14 +265,13 @@ namespace CNCPlasmaERP.Services
                 var grandTotal = taxableAmount + taxAmount;
                 if (grandTotal <= 0)
                     throw new BusinessValidationException("The corrected invoice total must remain greater than zero.");
-                if (grandTotal < invoice.PaidAmount)
-                    throw new BusinessValidationException($"The corrected total ({grandTotal:N2}) cannot be less than the amount already paid ({invoice.PaidAmount:N2}).");
-
-                if (otherCharges == invoice.OtherCharges && discountAmount == invoice.DiscountAmount)
-                    throw new BusinessValidationException("There are no invoice changes to save.");
+                if (paidAmount > grandTotal)
+                    throw new BusinessValidationException($"Amount paid ({paidAmount:N2}) cannot exceed the corrected invoice total ({grandTotal:N2}).");
 
                 var oldTotal = invoice.GrandTotal;
                 var delta = grandTotal - oldTotal;
+                var paidDelta = paidAmount - invoice.PaidAmount;
+                var customerBalanceDelta = delta - paidDelta;
                 var adjustment = new InvoiceAdjustment
                 {
                     Invoice = invoice,
@@ -266,6 +280,12 @@ namespace CNCPlasmaERP.Services
                     NewOtherCharges = otherCharges,
                     PreviousDiscountAmount = invoice.DiscountAmount,
                     NewDiscountAmount = discountAmount,
+                    PreviousServiceCharges = previousServiceCharges,
+                    NewServiceCharges = serviceCharges,
+                    PreviousCarriageCharges = previousCarriageCharges,
+                    NewCarriageCharges = carriageCharges,
+                    PreviousPaidAmount = invoice.PaidAmount,
+                    NewPaidAmount = paidAmount,
                     PreviousTaxAmount = invoice.TaxAmount,
                     NewTaxAmount = taxAmount,
                     PreviousGrandTotal = oldTotal,
@@ -279,13 +299,14 @@ namespace CNCPlasmaERP.Services
                 invoice.DiscountAmount = discountAmount;
                 invoice.TaxAmount = taxAmount;
                 invoice.GrandTotal = grandTotal;
-                invoice.Status = invoice.PaidAmount >= grandTotal
+                invoice.PaidAmount = paidAmount;
+                invoice.Status = paidAmount >= grandTotal
                     ? InvoiceStatus.Paid
-                    : invoice.PaidAmount > 0 ? InvoiceStatus.PartiallyPaid : InvoiceStatus.Unpaid;
+                    : paidAmount > 0 ? InvoiceStatus.PartiallyPaid : InvoiceStatus.Unpaid;
 
                 var customer = await _unitOfWork.Customers.GetByIdAsync(invoice.CustomerId)
                     ?? throw new KeyNotFoundException($"Customer {invoice.CustomerId} not found.");
-                customer.CurrentBalance += delta;
+                customer.CurrentBalance += customerBalanceDelta;
                 _unitOfWork.Customers.Update(customer);
 
                 await _unitOfWork.LedgerEntries.AddAsync(new CustomerLedgerEntry
@@ -293,17 +314,17 @@ namespace CNCPlasmaERP.Services
                     CustomerId = customer.Id,
                     EntryDate = adjustment.AdjustmentDate,
                     Type = TransactionType.Adjustment,
-                    Debit = delta > 0 ? delta : 0,
-                    Credit = delta < 0 ? -delta : 0,
+                    Debit = customerBalanceDelta > 0 ? customerBalanceDelta : 0,
+                    Credit = customerBalanceDelta < 0 ? -customerBalanceDelta : 0,
                     RunningBalance = customer.CurrentBalance,
                     InvoiceAdjustment = adjustment,
-                    Notes = $"Invoice {invoice.InvoiceNumber} correction: {adjustment.Reason}"
+                    Notes = $"Invoice {invoice.InvoiceNumber} edit: {adjustment.Reason}"
                 });
 
                 await _unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                _logger.LogInformation("Invoice {InvoiceNumber} corrected by {Delta} for reason: {Reason}", invoice.InvoiceNumber, delta, adjustment.Reason);
+                _logger.LogInformation("Invoice {InvoiceNumber} edited (charge delta {ChargeDelta}, paid delta {PaidDelta}) for reason: {Reason}", invoice.InvoiceNumber, delta, paidDelta, adjustment.Reason);
             }
             catch
             {
@@ -311,6 +332,20 @@ namespace CNCPlasmaERP.Services
                 _unitOfWork.DetachAllTrackedEntities();
                 throw;
             }
+        }
+
+        private static void SetChargeLine(Invoice invoice, InvoiceItemType type, string description, decimal amount)
+        {
+            var lines = invoice.Items.Where(i => i.ItemType == type).ToList();
+            if (lines.Count == 0)
+            {
+                if (amount > 0)
+                    invoice.Items.Add(new InvoiceItem { Invoice = invoice, ItemType = type, Description = description, Amount = amount });
+                return;
+            }
+
+            lines[0].Amount = amount;
+            foreach (var extraLine in lines.Skip(1)) extraLine.Amount = 0;
         }
     }
 }

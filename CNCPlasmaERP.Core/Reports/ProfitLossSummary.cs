@@ -16,8 +16,10 @@ namespace CNCPlasmaERP.Core.Reports
         public decimal MaterialRevenue { get; init; }
         public decimal ServiceRevenue { get; init; }
         public decimal CarriageRevenue { get; init; }
+        public decimal OtherChargesRevenue { get; init; }
+        public decimal InvoiceDiscounts { get; init; }
         public decimal ScrapIncome { get; init; }
-        public decimal TotalRevenue => MaterialRevenue + ServiceRevenue + CarriageRevenue + ScrapIncome;
+        public decimal TotalRevenue => MaterialRevenue + ServiceRevenue + CarriageRevenue + OtherChargesRevenue - InvoiceDiscounts + ScrapIncome;
 
         public decimal MaterialCost { get; init; }
         public decimal GrossProfit => TotalRevenue - MaterialCost;

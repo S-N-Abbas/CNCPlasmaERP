@@ -106,6 +106,8 @@ namespace CNCPlasmaERP.Services
                 MaterialRevenue = materialRevenue,
                 ServiceRevenue = serviceRevenue,
                 CarriageRevenue = carriageRevenue,
+                OtherChargesRevenue = invoices.Sum(i => i.OtherCharges),
+                InvoiceDiscounts = invoices.Sum(i => i.DiscountAmount),
                 ScrapIncome = scrapIncome,
                 MaterialCost = materialCost,
                 TotalExpenses = totalExpenses

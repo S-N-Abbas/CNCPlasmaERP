@@ -40,6 +40,8 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Material Revenue" FontSize="12"/>
@@ -51,25 +53,31 @@
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Carriage Revenue" FontSize="12"/>
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Summary.CarriageRevenue, StringFormat=N2}" FontSize="12" TextAlignment="Right"/>
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Scrap Income" FontSize="12"/>
-            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Summary.ScrapIncome, StringFormat=N2}" FontSize="12" TextAlignment="Right"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Other Charges" FontSize="12"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Summary.OtherChargesRevenue, StringFormat=N2}" FontSize="12" TextAlignment="Right"/>
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Total Revenue" FontSize="13" FontWeight="Bold" Margin="0,6,0,0"/>
-            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Summary.TotalRevenue, StringFormat=N2}" FontSize="13" FontWeight="Bold" TextAlignment="Right" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Invoice Discounts (deducted)" FontSize="12"/>
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Summary.InvoiceDiscounts, StringFormat=N2}" FontSize="12" TextAlignment="Right"/>
 
-            <TextBlock Grid.Row="5" Grid.Column="0" Text="Material Cost" FontSize="12" Margin="0,10,0,0"/>
-            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Summary.MaterialCost, StringFormat=N2}" FontSize="12" TextAlignment="Right" Margin="0,10,0,0"/>
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Scrap Income" FontSize="12"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Summary.ScrapIncome, StringFormat=N2}" FontSize="12" TextAlignment="Right"/>
 
-            <TextBlock Grid.Row="6" Grid.Column="0" Text="Gross Profit" FontSize="13" FontWeight="Bold" Margin="0,6,0,0"/>
-            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Summary.GrossProfit, StringFormat=N2}" FontSize="13" FontWeight="Bold" TextAlignment="Right" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Total Revenue" FontSize="13" FontWeight="Bold" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Summary.TotalRevenue, StringFormat=N2}" FontSize="13" FontWeight="Bold" TextAlignment="Right" Margin="0,6,0,0"/>
 
-            <TextBlock Grid.Row="7" Grid.Column="0" Text="Operating Expenses" FontSize="12" Margin="0,10,0,0"/>
-            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Summary.TotalExpenses, StringFormat=N2}" FontSize="12" TextAlignment="Right" Margin="0,10,0,0"/>
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="Material Cost" FontSize="12" Margin="0,10,0,0"/>
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Summary.MaterialCost, StringFormat=N2}" FontSize="12" TextAlignment="Right" Margin="0,10,0,0"/>
 
-            <Rectangle Grid.Row="8" Grid.ColumnSpan="2" Height="1" Fill="#333333" Margin="0,10,0,10"/>
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="Gross Profit" FontSize="13" FontWeight="Bold" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Summary.GrossProfit, StringFormat=N2}" FontSize="13" FontWeight="Bold" TextAlignment="Right" Margin="0,6,0,0"/>
 
-            <TextBlock Grid.Row="9" Grid.Column="0" Text="NET PROFIT" FontSize="15" FontWeight="Bold"/>
-            <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Summary.NetProfit, StringFormat=N2}" FontSize="15" FontWeight="Bold" TextAlignment="Right"/>
+            <TextBlock Grid.Row="9" Grid.Column="0" Text="Operating Expenses" FontSize="12" Margin="0,10,0,0"/>
+            <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Summary.TotalExpenses, StringFormat=N2}" FontSize="12" TextAlignment="Right" Margin="0,10,0,0"/>
+
+            <Rectangle Grid.Row="10" Grid.ColumnSpan="2" Height="1" Fill="#333333" Margin="0,10,0,10"/>
+
+            <TextBlock Grid.Row="11" Grid.Column="0" Text="NET PROFIT" FontSize="15" FontWeight="Bold"/>
+            <TextBlock Grid.Row="11" Grid.Column="1" Text="{Binding Summary.NetProfit, StringFormat=N2}" FontSize="15" FontWeight="Bold" TextAlignment="Right"/>
         </Grid>
 
         <!-- By-material table header -->
