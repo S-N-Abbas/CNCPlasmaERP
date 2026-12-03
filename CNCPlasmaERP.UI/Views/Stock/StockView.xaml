@@ -12,7 +12,9 @@
         <TabItem Header="Scrap" DataContext="{Binding Scrap}">
             <views:ScrapView/>
         </TabItem>
-        <TabItem Header="Adjustments" DataContext="{Binding Adjustments}">
+        <TabItem Header="Stock Count"
+                 ToolTip="Reconcile system stock with a physical count and review stock adjustment history."
+                 DataContext="{Binding Adjustments}">
             <views:StockAdjustmentView/>
         </TabItem>
     </TabControl>
